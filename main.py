@@ -214,7 +214,12 @@ class Bot:
             self.latest[symbol] = bar
             close = int(bar["c"]) / 10 ** self.meta[symbol]["price_scale"]
             if close > 0:
-                self.closes[symbol].append(close)
+                history = self.closes[symbol]
+                history.append(close)
+                # Signals only ever look back 25 closes; keep a bounded
+                # window so a long replay cannot grow memory without limit.
+                if len(history) > 200:
+                    del history[:-100]
         account = batch["account"]
         self.cash = int(account["cash_quote_units"])
         self.equity = int(account["equity_quote_units"])
